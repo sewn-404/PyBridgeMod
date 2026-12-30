@@ -8,7 +8,7 @@ Example MCP config entry:
   "mcpServers": {
     "saofb-pybridge": {
       "command": "python",
-      "args": ["G:\\\\SAOFB_ModMenu\\\\None_Ue_Project_stuff\\\\Dll_mods\\\\PyBridgeMod\\\\mcp_server.py"]
+      "args": ["<PATH_TO_PYBRIDGEMOD>\\mcp_server.py"]
     }
   }
 }

@@ -13,11 +13,16 @@ A UE4SS C++ mod that exposes a local TCP/JSON bridge on `127.0.0.1:9000` so exte
 - `push_github.bat` / `push_github.ps1` — syncs updated source files to GitHub (`sewn-404/PyBridgeMod`)
 
 ## Build & Install
-Run `build.bat` (requires Visual Studio with MSVC x64 tools and `RE-UE4SS` next to `PyBridgeMod`).
+Requires Visual Studio with MSVC x64 tools and `RE-UE4SS` next to `PyBridgeMod` (or set `UE4SS_SOURCE`).
+
+Pass the path to your game's `UE4SS.dll` (or set the `UE4SS_DLL` environment variable):
+```bat
+build.bat "C:\Path\To\Game\Binaries\Win64\ue4ss\UE4SS.dll"
+```
 
 Output:
 ```
-E:\SteamLibrary\steamapps\common\SWORD ART ONLINE FATAL BULLET\SAOFB\Binaries\Win64\ue4ss\Mods\PyBridgeMod\dlls\main.dll
+<GAME_DIR>\Binaries\Win64\ue4ss\Mods\PyBridgeMod\dlls\main.dll
 ```
 An `enabled.txt` file is created automatically.
 
@@ -99,7 +104,7 @@ Add it to your MCP client config:
   "mcpServers": {
     "saofb-pybridge": {
       "command": "python",
-      "args": ["G:\\SAOFB_ModMenu\\None_Ue_Project_stuff\\Dll_mods\\PyBridgeMod\\mcp_server.py"]
+      "args": ["<PATH_TO_PYBRIDGEMOD>\\mcp_server.py"]
     }
   }
 }
