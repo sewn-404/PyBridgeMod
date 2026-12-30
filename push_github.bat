@@ -35,7 +35,7 @@ if errorlevel 1 (
 ) else (
     echo No changes to commit.
 )
-
+git push --force-with-lease -u origin main
 git branch -M "%BRANCH%" || goto :fail
 git push -u origin "%BRANCH%" || goto :fail
 
