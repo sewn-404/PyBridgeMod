@@ -59,6 +59,42 @@ class UE4SSBridge:
     def call_function(self, obj_handle, function, **params):
         return self.call("call_function", object=obj_handle, function=function, params=params)
 
+    def get_datatable_row(self, table_handle, row_name):
+        return self.call("get_datatable_row", table=table_handle, row_name=row_name)
+
+    def get_datatable_rows(self, table_handle):
+        return self.call("get_datatable_rows", table=table_handle)
+
+    def construct_object(self, class_path, outer_handle=""):
+        return self.call("construct_object", class_path=class_path, outer=outer_handle)
+
+    def spawn_actor(self, class_path, location=None, rotation=None, world_handle=""):
+        return self.call(
+            "spawn_actor",
+            class_path=class_path,
+            location=location or {"X": 0.0, "Y": 0.0, "Z": 0.0},
+            rotation=rotation or {"Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0},
+            world=world_handle,
+        )
+
+    def register_hook(self, function_filter):
+        return self.call("register_hook", function=function_filter)
+
+    def unregister_hook(self, function_filter="*"):
+        return self.call("unregister_hook", function=function_filter)
+
+    def poll_events(self, clear=True):
+        return self.call("poll_events", clear=clear)
+
+    def get_module_base(self, module=""):
+        return self.call("get_module_base", module=module)
+
+    def read_memory(self, address, size):
+        return self.call("read_memory", address=address, size=size)
+
+    def write_memory(self, address, hex_bytes):
+        return self.call("write_memory", address=address, hex_bytes=hex_bytes)
+
 
 if __name__ == "__main__":
     bridge = UE4SSBridge()

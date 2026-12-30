@@ -52,15 +52,29 @@ or on error:
 | `get_property` | `object`, `name` | scalar value |
 | `set_property` | `object`, `name`, `value` | `null` |
 | `call_function` | `object`, `function`, `params` (dict) | dict of post-call parameter values + `ReturnValue` |
+| `get_datatable_row` | `table`, `row_name` | dict of row struct fields |
+| `get_datatable_rows` | `table` | dict mapping row names to row field dicts |
+| `construct_object` | `class_path`, `outer` *(optional)* | `{ "handle": "0x...", "full_name": "..." }` |
+| `spawn_actor` | `class_path`, `location` *(optional `{X,Y,Z}`)*, `rotation` *(optional `{Pitch,Yaw,Roll}`)*, `world` *(optional)* | `{ "handle": "0x...", "full_name": "..." }` |
+| `register_hook` | `function` *(exact name, substring, or `"*"`)* | active filter count |
+| `unregister_hook` | `function` *(filter or `"*"` to clear all)* | remaining filter count |
+| `poll_events` | `clear` *(bool, default `true`)* | list of `{ "seq", "function", "object", "object_name" }` |
+| `get_module_base` | `module` *(optional, empty = game EXE)* | `"0x..."` base address |
+| `read_memory` | `address`, `size` *(1..4096)* | uppercase hex string (`"48 89 ..."`) |
+| `write_memory` | `address`, `hex_bytes` | bytes written |
 
 ## Supported Property Types
 - `bool` (`FBoolProperty`)
+- `uint8` (`FByteProperty`)
 - `int32` (`FIntProperty`)
 - `float` (`FFloatProperty`)
 - `double` (`FDoubleProperty`)
 - `FString` (`FStrProperty`)
 - `FName` (`FNameProperty`)
 - `UObject*` (`FObjectProperty`, encoded as `"0x..."` handle strings)
+- `FStructProperty` (recursive JSON object — e.g., `FVector`, `FRotator`, or any reflected struct)
+- `TArray` (`FArrayProperty` — read and write as JSON array)
+- `TMap` (`FMapProperty` — read as list of `{"key": ..., "value": ...}` entries)
 
 ## Python Example
 ```python
@@ -77,7 +91,7 @@ finally:
 ```
 
 ## MCP Server
-`mcp_server.py` is a zero-dependency stdio MCP server wrapping all `PyBridgeMod` commands (`ue4ss_ping`, `ue4ss_find_object`, `ue4ss_find_first_of`, `ue4ss_find_all_of`, `ue4ss_get_property`, `ue4ss_set_property`, `ue4ss_call_function`).
+`mcp_server.py` is a zero-dependency stdio MCP server wrapping all `PyBridgeMod` commands (`ue4ss_ping`, `ue4ss_find_object`, `ue4ss_find_first_of`, `ue4ss_find_all_of`, `ue4ss_get_property`, `ue4ss_set_property`, `ue4ss_call_function`, `ue4ss_get_datatable_row`, `ue4ss_get_datatable_rows`, `ue4ss_construct_object`, `ue4ss_spawn_actor`, `ue4ss_register_hook`, `ue4ss_unregister_hook`, `ue4ss_poll_events`, `ue4ss_get_module_base`, `ue4ss_read_memory`, `ue4ss_write_memory`).
 
 Add it to your MCP client config:
 ```json
@@ -97,4 +111,4 @@ Run `push_github.bat` to upload all source files in this folder to `https://gith
 ## Notes & Limitations
 - **Handles are raw `UObject*` pointers:** use them immediately within a short `find -> get/set/call` flow. Do not cache them across map loads or garbage collection.
 - **Game-thread execution:** requests are queued by the TCP thread and drained by an `AActor::Tick` pre-callback, so the game must be ticking in a loaded map to process commands.
-- **Not yet exposed:** hooks/event streaming, structs/containers (`FVector`, `TArray`, `TMap`, `UDataTable`), `spawn_actor`/`construct_object`, and raw memory patching.
+- **Hook event buffer:** `poll_events` reads from a 500-entry ring buffer populated by `ProcessEvent` post-callbacks.

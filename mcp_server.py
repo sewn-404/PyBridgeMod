@@ -99,6 +99,120 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "ue4ss_get_datatable_row",
+        "description": "Read a single row from a UDataTable handle by row name.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "table": {"type": "string", "description": "UDataTable handle."},
+                "row_name": {"type": "string", "description": "Row FName."},
+            },
+            "required": ["table", "row_name"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_get_datatable_rows",
+        "description": "Read all rows from a UDataTable handle as a dict keyed by row name.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"table": {"type": "string", "description": "UDataTable handle."}},
+            "required": ["table"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_construct_object",
+        "description": "Construct a UObject from a UClass path via StaticConstructObject.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "class_path": {"type": "string", "description": "Full UClass path."},
+                "outer": {"type": "string", "description": "Optional Outer handle (defaults to GameInstance).", "default": ""},
+            },
+            "required": ["class_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_spawn_actor",
+        "description": "Spawn an AActor in UWorld from a UClass path.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "class_path": {"type": "string", "description": "Full Actor UClass path."},
+                "location": {"type": "object", "description": "Optional {X, Y, Z}."},
+                "rotation": {"type": "object", "description": "Optional {Pitch, Yaw, Roll}."},
+                "world": {"type": "string", "description": "Optional UWorld handle.", "default": ""},
+            },
+            "required": ["class_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_register_hook",
+        "description": "Subscribe to ProcessEvent calls matching a function name, substring, or '*' for all.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"function": {"type": "string", "description": "Function name, substring, or '*'."}},
+            "required": ["function"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_unregister_hook",
+        "description": "Remove a ProcessEvent hook filter (or '*' to clear all).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"function": {"type": "string", "description": "Filter to remove, or '*'.", "default": "*"}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_poll_events",
+        "description": "Fetch recorded ProcessEvent hook events from the ring buffer.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"clear": {"type": "boolean", "description": "Clear buffer after reading.", "default": True}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_get_module_base",
+        "description": "Get the base address of the game EXE (or a named DLL) in memory.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"module": {"type": "string", "description": "Optional module name (empty = main EXE).", "default": ""}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_read_memory",
+        "description": "Read raw bytes (1..4096) from a process memory address.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "address": {"type": "string", "description": "Hex address (e.g. 0x14040063F)."},
+                "size": {"type": "integer", "description": "Byte count (1..4096)."},
+            },
+            "required": ["address", "size"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ue4ss_write_memory",
+        "description": "Write raw hex bytes to a process memory address using VirtualProtect + FlushInstructionCache.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "address": {"type": "string", "description": "Hex address (e.g. 0x14040063F)."},
+                "hex_bytes": {"type": "string", "description": "Hex bytes (e.g. '90 01 00 00')."},
+            },
+            "required": ["address", "hex_bytes"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -120,6 +234,31 @@ def _run_bridge_tool(name, args):
             return bridge.set_property(args["object"], args["name"], args["value"])
         if name == "ue4ss_call_function":
             return bridge.call_function(args["object"], args["function"], **(args.get("params") or {}))
+        if name == "ue4ss_get_datatable_row":
+            return bridge.get_datatable_row(args["table"], args["row_name"])
+        if name == "ue4ss_get_datatable_rows":
+            return bridge.get_datatable_rows(args["table"])
+        if name == "ue4ss_construct_object":
+            return bridge.construct_object(args["class_path"], args.get("outer", ""))
+        if name == "ue4ss_spawn_actor":
+            return bridge.spawn_actor(
+                args["class_path"],
+                args.get("location"),
+                args.get("rotation"),
+                args.get("world", ""),
+            )
+        if name == "ue4ss_register_hook":
+            return bridge.register_hook(args["function"])
+        if name == "ue4ss_unregister_hook":
+            return bridge.unregister_hook(args.get("function", "*"))
+        if name == "ue4ss_poll_events":
+            return bridge.poll_events(args.get("clear", True))
+        if name == "ue4ss_get_module_base":
+            return bridge.get_module_base(args.get("module", ""))
+        if name == "ue4ss_read_memory":
+            return bridge.read_memory(args["address"], args["size"])
+        if name == "ue4ss_write_memory":
+            return bridge.write_memory(args["address"], args["hex_bytes"])
         raise ValueError(f"Unknown tool: {name}")
     finally:
         bridge.close()
