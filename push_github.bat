@@ -35,11 +35,12 @@ if errorlevel 1 (
 ) else (
     echo No changes to commit.
 )
-git push --force-with-lease -u origin main
-git branch -M "%BRANCH%" || goto :fail
-git push -u origin "%BRANCH%" || goto :fail
 
-echo Done! https://github.com/sewn-404/PyBridgeMod
+git branch -M "%BRANCH%" || goto :fail
+git fetch origin "%BRANCH%" || goto :fail
+git push --force-with-lease -u origin "%BRANCH%" || goto :fail
+
+echo Done! https://github.com/%REMOTE_URL:~19,-4%
 popd
 exit /b 0
 
