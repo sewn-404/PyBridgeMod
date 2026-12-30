@@ -10,7 +10,6 @@ A UE4SS C++ mod that exposes a local TCP/JSON bridge on `127.0.0.1:9000` so exte
 - `example_template.py` — runnable starter script showing all commands
 - `mcp_server.py` — zero-dependency MCP stdio server wrapping all bridge commands
 - `build.bat` / `build.ps1` — builds and installs the DLL to UE4SS `Mods/PyBridgeMod/dlls/main.dll`
-- `push_github.bat` / `push_github.ps1` — syncs updated source files to GitHub (`sewn-404/PyBridgeMod`)
 
 ## Build & Install
 Requires Visual Studio with MSVC x64 tools and `RE-UE4SS` next to `PyBridgeMod` (or set `UE4SS_SOURCE`).
@@ -109,9 +108,6 @@ Add it to your MCP client config:
   }
 }
 ```
-
-## Syncing to GitHub
-Run `push_github.bat` to upload all source files in this folder to `https://github.com/sewn-404/PyBridgeMod` (skips `build/` and compiled binaries automatically).
 
 ## Notes & Limitations
 - **Handles are raw `UObject*` pointers:** use them immediately within a short `find -> get/set/call` flow. Do not cache them across map loads or garbage collection.
